@@ -1,10 +1,19 @@
-import os, hmac
+import os, hmac, hashlib, time
 from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
-from flask import Flask, request, jsonify, abort, send_file
+from flask import Flask, request, jsonify, redirect, make_response
 
 app = Flask(__name__)
+T = Path(__file__).resolve().parent.parent / "templates"
+
+def token():
+    pw = os.environ.get("APP_PASSWORD", "")
+    return hmac.new(pw.encode(), b"payslip-session", hashlib.sha256).hexdigest() if pw else ""
+
+def authed():
+    t = token()
+    return bool(t) and hmac.compare_digest(request.cookies.get("s", ""), t)
 
 def db():
     con = psycopg.connect(os.environ["DATABASE_URL"])
@@ -12,17 +21,39 @@ def db():
     return con
 
 @app.before_request
-def auth():
-    if not request.path.startswith("/api/"):
-        return
-    want = os.environ.get("APP_PASSWORD", "")
-    got = request.headers.get("X-Password", "")
-    if not want or not hmac.compare_digest(got.encode(), want.encode()):
-        abort(401)
+def guard():
+    if request.path.startswith("/api/") and not authed():
+        return jsonify(error="login required"), 401
 
 @app.get("/")
 def home():
-    return send_file(Path(__file__).resolve().parent.parent / "index.html", mimetype="text/html")
+    if not authed():
+        return redirect("/login")
+    return (T / "index.html").read_text(encoding="utf-8")
+
+@app.get("/login")
+def login_page():
+    if authed():
+        return redirect("/")
+    err = '<p class="e">Wrong password.</p>' if request.args.get("e") else ""
+    return (T / "login.html").read_text(encoding="utf-8").replace("{{ERR}}", err)
+
+@app.post("/login")
+def login():
+    want = os.environ.get("APP_PASSWORD", "")
+    got = request.form.get("password", "")
+    if not want or not hmac.compare_digest(got.encode(), want.encode()):
+        time.sleep(1)
+        return redirect("/login?e=1")
+    r = make_response(redirect("/"))
+    r.set_cookie("s", token(), max_age=43200, httponly=True, secure=True, samesite="Strict")
+    return r
+
+@app.get("/logout")
+def logout():
+    r = make_response(redirect("/login"))
+    r.delete_cookie("s")
+    return r
 
 @app.get("/api/slips")
 def list_slips():
@@ -32,9 +63,8 @@ def list_slips():
 
 @app.put("/api/slips/<key>")
 def save_slip(key):
-    data = request.get_json()
     with db() as con:
-        con.execute("INSERT INTO payslips (key, data) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, saved_at = now()", (key, Jsonb(data)))
+        con.execute("INSERT INTO payslips (key, data) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, saved_at = now()", (key, Jsonb(request.get_json())))
     return jsonify(ok=True)
 
 @app.delete("/api/slips/<key>")
