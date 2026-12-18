@@ -1,7 +1,8 @@
 import os, hmac
+from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
-from flask import Flask, request, jsonify, abort
+from flask import Flask, request, jsonify, abort, send_file
 
 app = Flask(__name__)
 
@@ -12,10 +13,16 @@ def db():
 
 @app.before_request
 def auth():
+    if not request.path.startswith("/api/"):
+        return
     want = os.environ.get("APP_PASSWORD", "")
     got = request.headers.get("X-Password", "")
     if not want or not hmac.compare_digest(got.encode(), want.encode()):
         abort(401)
+
+@app.get("/")
+def home():
+    return send_file(Path(__file__).resolve().parent.parent / "index.html", mimetype="text/html")
 
 @app.get("/api/slips")
 def list_slips():
