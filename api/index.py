@@ -18,6 +18,7 @@ def authed():
 def db():
     con = psycopg.connect(os.environ["DATABASE_URL"])
     con.execute("CREATE TABLE IF NOT EXISTS payslips (key text PRIMARY KEY, data jsonb NOT NULL, saved_at timestamptz DEFAULT now())")
+    con.execute("CREATE TABLE IF NOT EXISTS employees (employee_id text PRIMARY KEY, name text NOT NULL, created_at timestamptz DEFAULT now())")
     return con
 
 @app.before_request
@@ -77,4 +78,27 @@ def save_slip(key):
 def delete_slip(key):
     with db() as con:
         con.execute("DELETE FROM payslips WHERE key = %s", (key,))
+    return jsonify(ok=True)
+
+@app.get("/api/employees")
+def list_employees():
+    with db() as con:
+        rows = con.execute("SELECT employee_id, name FROM employees ORDER BY name, employee_id").fetchall()
+    return jsonify([{"id": employee_id, "name": name} for employee_id, name in rows])
+
+@app.put("/api/employees/<employee_id>")
+def save_employee(employee_id):
+    body = request.get_json(silent=True) or {}
+    name = str(body.get("name", "")).strip()
+    employee_id = str(employee_id).strip()
+    if not employee_id or not name:
+        return jsonify(error="Employee ID and name are required"), 400
+    with db() as con:
+        con.execute("INSERT INTO employees (employee_id, name) VALUES (%s, %s) ON CONFLICT (employee_id) DO UPDATE SET name = EXCLUDED.name, created_at = employees.created_at", (employee_id, name))
+    return jsonify(ok=True)
+
+@app.delete("/api/employees/<employee_id>")
+def delete_employee(employee_id):
+    with db() as con:
+        con.execute("DELETE FROM employees WHERE employee_id = %s", (employee_id,))
     return jsonify(ok=True)

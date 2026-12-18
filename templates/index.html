@@ -7,9 +7,8 @@
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#e1e5ec;--acc:#14466b;--err:#b3261e;color-scheme:light}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#dde8f3 0,#f4f6f9 380px) no-repeat,#f4f6f9;color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
-.top{background:linear-gradient(120deg,#0e3453 0,#14527a 55%,#2a7ca3 100%);color:#fff;box-shadow:0 2px 10px rgba(14,52,83,.25)}.top img{height:38px;background:#fff;border-radius:6px;padding:3px;margin-right:6px}.top .in{max-width:900px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.top b{font-size:1.1rem;margin-right:auto}
-.top button{border:0;background:none;margin:0;color:#fff;opacity:.8;padding:8px 14px}.top button:hover{opacity:1;background:rgba(255,255,255,.12)}.top button[aria-current=true]{background:rgba(255,255,255,.2);opacity:1}
-main{max-width:900px;margin:auto;padding:20px 16px}
+.top{background:linear-gradient(120deg,#0e3453 0,#14527a 55%,#2a7ca3 100%);color:#fff;box-shadow:0 2px 10px rgba(14,52,83,.25)}.top img{height:38px;background:#fff;border-radius:6px;padding:3px;margin-right:6px}.top .in{max-width:none;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.top b{font-size:1.1rem;margin-right:auto}
+main{width:100%;max-width:none;margin:auto;padding:20px 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,40,70,.06),0 8px 24px rgba(20,40,70,.05)}.card h2{font-size:1rem;margin:0 0 14px;padding-left:10px;border-left:4px solid #2a7ca3;line-height:1.2}input[type=file]{padding:6px}
 .g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:700px){.two{grid-template-columns:1fr}}
 label{display:block;color:var(--mut);font-size:.82rem;font-weight:600}
@@ -28,35 +27,49 @@ button{font:inherit;font-weight:600;border:1px solid var(--acc);background:#fff;
 .np{display:flex;justify-content:space-between;align-items:center;border:1px solid #ccc;border-radius:8px;margin-top:24px}.np div{padding:12px}.np .v{background:#edf6ee;font-weight:700;font-size:16px}
 .aw{text-align:right;padding:16px 0;border-bottom:1px solid #ccc}.sg{text-align:center;margin-top:28px;color:#555;font-size:12px}
 .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#logs{width:100%}.log-scroll{width:100%;height:calc(100vh - 220px);max-height:calc(100vh - 220px);overflow:auto;border:1px solid var(--line);border-radius:8px}.log-table{width:100%;min-width:760px;border-collapse:collapse;background:#fff}.log-table th,.log-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.log-table th{position:sticky;top:0;z-index:2;background:#edf3f8;color:var(--ink);font-size:.82rem}.log-table tbody tr:hover{background:#f7fafc}.log-table td:last-child{text-align:right}.log-table .actions{display:flex;justify-content:flex-end;gap:6px}.log-table .actions button{margin:0;padding:7px 10px}
+.top button{border:0;background:none;margin:0;color:#fff;opacity:.8;padding:8px 14px}.top button:hover{opacity:1;background:rgba(255,255,255,.12)}.top button[aria-current=true]{background:rgba(255,255,255,.2);opacity:1}
 </style></head><body>
-<div class="top"><div class="in"><img src="/logo" alt="" onerror="this.remove()"><b>Venkateswara Poly Creation</b><button id="tNew" aria-current="true">New payslip</button><button id="tLog">Saved logs</button><button onclick="location.href='/logout'">Log out</button></div></div>
+<div class="top"><div class="in"><img src="/logo" alt="" onerror="this.remove()"><b>Venkateswara Poly Creation</b><button id="tNew" aria-current="true">New payslip</button><button id="tLog">Saved logs</button><button id="tEmployees">Employees</button><button onclick="location.href='/logout'">Log out</button></div></div>
 <main>
 <div id="form">
 <div class="card"><h2>Company</h2><div class="g">
 <label>Company name<input id="cname" value="Venkateswara Poly Creation"></label>
 <label>Address<input id="caddr" value="Mannarai"></label>
-<label>City<input id="ccity"></label>
-<label>Pincode<input id="cpin" inputmode="numeric"></label>
+<label>City<input id="ccity" value="Tiruppur"></label>
+<label>Pincode<input id="cpin" inputmode="numeric" value="641607"></label>
 <label>Country<input id="ccountry" value="India"></label>
 <label>Logo (PNG, JPG, GIF or BMP, under 1 MB)<input type="file" id="logo" accept=".bmp,.png,.gif,.jpg,.jpeg"></label></div></div>
 <div class="card"><h2>Employee</h2><div class="g">
 <label>Payslip month<input type="month" id="month"></label>
-<label>Employee name<input id="ename"></label>
-<label>Employee ID<input id="eid"></label>
+<label>Employee name<input id="ename" list="employeeNames" autocomplete="off"></label><datalist id="employeeNames"></datalist>
+<label>Employee ID<input id="eid" list="employeeIds" autocomplete="off"></label><datalist id="employeeIds"></datalist>
 <label>Pay period<input id="period" placeholder="e.g. September 2026"></label>
 <label>Paid days<input id="paid" type="number" min="0" max="31"></label>
 <label>LOP days<input id="lop" type="number" min="0" max="31" value="0"></label>
 <label>Pay date<input id="pdate" type="date"></label></div>
-<div id="extra"></div><button data-add="extra">+ Add field</button></div>
+<div id="extra"></div><button type="button" id="addExtra">+ Add field</button></div>
 <div class="card"><div class="two">
-<div><h2>Earnings</h2><div id="earn"></div><button data-add="earn">+ Add earning</button><div class="tot"><span>Gross earnings</span><span id="ge"></span></div></div>
-<div><h2>Deductions</h2><div id="ded"></div><button data-add="ded">+ Add deduction</button><div class="tot"><span>Total deductions</span><span id="td"></span></div></div></div>
+<div><h2>Earnings</h2><div id="earn"></div><button type="button" id="addEarn">+ Add earning</button><div class="tot"><span>Gross earnings</span><span id="ge"></span></div></div>
+<div><h2>Deductions</h2><div id="ded"></div><button type="button" id="addDed">+ Add deduction</button><div class="tot"><span>Total deductions</span><span id="td"></span></div></div></div>
 <div class="tot net"><span>Total net payable</span><span id="net"></span></div><div class="mut">In words: <span id="words"></span></div></div>
 <p id="err" role="alert"></p><div class="act"><button class="p" id="gen">Generate payslip</button><button id="reset">Reset</button></div>
 </div>
 <div id="view" hidden><div class="scroll"><div id="pv"></div></div>
-<div class="act"><button id="back">Go back</button><button id="save">Save to log</button><button class="p" id="dl" hidden>Download PDF</button></div><p id="msg" role="status"></p></div>
+<div class="act"><button id="back">Go back</button><button id="updateLog" hidden>Update saved log</button><button class="p" id="saveNew">Save as new payslip</button><button class="p" id="dl" hidden>Download PDF</button></div><p id="msg" role="status"></p></div>
 <div id="logs" class="card" hidden><input id="q" placeholder="Search name, ID or month" aria-label="Search logs"><p id="lmsg" role="status"></p><div id="list"></div><div class="act"><button id="csv" hidden>Export CSV</button></div></div>
+<div id="employees" class="card" hidden>
+<h2>Create or edit employee</h2>
+<div class="g">
+<label>Employee name<input id="empName" autocomplete="off"></label>
+<label>Employee ID<input id="empId" autocomplete="off"></label>
+</div>
+<div class="act"><button class="p" id="empSave">Save employee</button><button id="empClear">Clear</button></div>
+<p id="empMsg" role="status"></p>
+<h2>Saved employees</h2>
+<input id="empSearch" placeholder="Search employee name or ID" aria-label="Search employees">
+<div id="employeeList"></div>
+</div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -96,44 +109,77 @@ $('pv').innerHTML='<div class="hd"><div class="co">'+(logo.startsWith('data:imag
 +'<div class="cols">'+col('earn','Earnings','Gross Earnings',t.g)+col('ded','Deductions','Total Deductions',t.d)+'</div>'
 +'<div class="np"><div><b>TOTAL NET PAYABLE</b><br>Gross Earnings - Total Deductions</div><div class="v">'+fmt(t.n)+'</div></div>'
 +'<div class="aw">Amount In Words : <b>'+words(t.n)+'</b></div><div class="sg">-- This is a system-generated document. --</div>'}
-function show(v){['form','view','logs'].forEach(k=>$(k).hidden=k!==v);$('tNew').setAttribute('aria-current',v!=='logs');$('tLog').setAttribute('aria-current',v==='logs');scrollTo(0,0)}
+function show(v){['form','view','logs','employees'].forEach(k=>$(k).hidden=k!==v);$('tNew').setAttribute('aria-current',v==='form'||v==='view');$('tLog').setAttribute('aria-current',v==='logs');$('tEmployees').setAttribute('aria-current',v==='employees');$('updateLog').hidden=!editingKey||v==='logs'||v==='employees';scrollTo(0,0)}
 function check(){const miss=[['cname','company name'],['month','month'],['ename','employee name'],['eid','employee ID'],['period','pay period'],['paid','paid days'],['pdate','pay date']].filter(f=>!$(f[0]).value.trim()).map(f=>f[1]);
 const p=+$('paid').value,l=+$('lop').value;
 return miss.length?'Fill in: '+miss.join(', ')+'.':(p<0||l<0||p+l>31)?'Paid days plus loss of pay days must be between 0 and 31.':!rows('earn').length?'Add at least one earning with an amount.':''}
 $('gen').onclick=()=>{const e=check();$('err').textContent=e;if(e)return;render();$('msg').textContent='';show('view')};
-$('back').onclick=()=>show('form');$('tNew').onclick=()=>show('form');$('tLog').onclick=()=>{show('logs');load()};
-const F=['month','ename','eid','period','paid','lop','pdate'];let col=null,dl=null,all=[];
-async function store(){if(!col){$('msg').textContent='Saving is not available in this view.';return false}
+$('back').onclick=()=>show('form');$('tNew').onclick=()=>{editingKey=null;show('form')};$('tLog').onclick=()=>{show('logs');load()};
+const F=['month','ename','eid','period','paid','lop','pdate'];let col=null,dl=null,all=[],editingKey=null;
+async function store(mode='default'){if(!col){$('msg').textContent='Saving is not available in this view.';return false}
 const rec={f:F.map(k=>$(k).value),name:$('ename').value,id:$('eid').value,month:$('month').value,net:calc().n,at:new Date().toISOString(),extra:rows('extra'),earn:rows('earn'),ded:rows('ded')};
-try{await col.doc((rec.id+'_'+rec.month).replace(/[^\w-]+/g,'-')).set(rec);$('msg').textContent='Saved to log.';return true}catch(e){$('msg').textContent='Not saved. Check your connection and try again.';return false}}
+const base=(rec.id+'_'+rec.month).replace(/[^\w-]+/g,'-');
+let key;
+if(mode==='update'){
+ if(!editingKey){$('msg').textContent='Open a saved payslip before updating it.';return false}
+ key=editingKey;
+}else if(mode==='new'){
+ key=base+'_'+Date.now().toString(36);
+}else{
+ key=editingKey||base;
+}
+try{await col.doc(key).set(rec);editingKey=key;$('updateLog').hidden=false;$('saveNew').textContent='Save as another new log';$('msg').textContent=mode==='update'?'Changes saved to the existing payslip.':'Saved as a new payslip log.';return true}catch(e){$('msg').textContent='Not saved. Check your connection and try again.';return false}}
 async function load(){if(!col){$('lmsg').textContent='Logs are not available in this view.';return}$('lmsg').textContent='Loading…';
 try{const s=await col.get();all=s.docs.map(d=>({...d.data(),key:d.id})).sort((a,b)=>b.month.localeCompare(a.month)||a.name.localeCompare(b.name));list()}catch(e){$('lmsg').textContent='Could not load logs. Open the tab again to retry.'}}
 function list(){const q=$('q').value.toLowerCase(),f=all.filter(r=>(r.name+' '+r.id+' '+r.month).toLowerCase().includes(q));
 $('lmsg').textContent=f.length?f.length+' payslips, total net '+fmt(f.reduce((a,r)=>a+r.net,0)):'No saved payslips found.';$('csv').hidden=!dl||!f.length;$('list').textContent='';
-f.forEach(r=>{const d=document.createElement('div');d.className='log';d.innerHTML='<div><b>'+esc(r.name)+'</b> ('+esc(r.id)+')<small>'+esc(r.month)+' · '+fmt(+r.net)+' · saved '+esc(day(r.at.slice(0,10)))+'</small></div><button>Open</button><button>Delete</button>';
-const[o,x]=d.querySelectorAll('button');
-o.onclick=()=>{start();F.forEach((k,i)=>$(k).value=r.f[i]);['extra','earn','ded'].forEach(k=>{$(k).textContent='';r[k].forEach(v=>{row(k,v[0]);$(k).lastChild.children[1].value=v[1]})});calc();show('form')};
+const wrap=document.createElement('div');wrap.className='log-scroll';
+wrap.innerHTML='<table class="log-table"><thead><tr><th>Month</th><th>Employee name</th><th>Employee ID</th><th>Net payable</th><th>Saved at</th><th>Actions</th></tr></thead><tbody></tbody></table>';
+const body=wrap.querySelector('tbody');
+f.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+esc(r.month||'-')+'</td><td><b>'+esc(r.name||'-')+'</b></td><td>'+esc(r.id||'-')+'</td><td>'+fmt(+r.net||0)+'</td><td>'+esc(r.at?day(r.at.slice(0,10)):'-')+'</td><td><div class="actions"><button type="button">Open</button><button type="button">Delete</button></div></td>';
+const[o,x]=tr.querySelectorAll('button');
+o.onclick=()=>{editingKey=r.key;start();F.forEach((k,i)=>$(k).value=(r.f&&r.f[i])||'');['extra','earn','ded'].forEach(k=>{$(k).textContent='';(r[k]||[]).forEach(v=>{row(k,v[0]);$(k).lastChild.children[1].value=v[1]})});calc();show('form')};
 x.onclick=async()=>{if(x.textContent!=='Confirm delete'){x.textContent='Confirm delete';return}try{await col.doc(r.key).delete();load()}catch(e){$('lmsg').textContent='Delete failed. Try again.'}};
-$('list').append(d)})}
-$('q').oninput=list;$('save').onclick=store;
+body.append(tr)});
+$('list').append(wrap)}
+$('q').oninput=list;
+$('updateLog').onclick=()=>store('update');
+$('saveNew').onclick=()=>store('new');
 async function give(filename,data,el){try{await dl.save({filename,data});return true}catch(e){$(el).textContent='File was not downloaded. Try again.';return false}}
 $('csv').onclick=()=>{const c=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';give('payslip-log.csv',new Blob(['\ufeff'+[['Month','Employee ID','Name','Net pay','Saved'],...all.map(r=>[r.month,r.id,r.name,r.net,r.at.slice(0,10)])].map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}),'lmsg')};
 async function pdf(){const cv=await html2canvas($('pv'),{scale:2,backgroundColor:'#fff'}),P=new jspdf.jsPDF(),k=Math.min(210/cv.width,297/cv.height);P.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,cv.width*k,cv.height*k);return P.output('blob')}
-async function api(method,key,body){const r=await fetch('/api/slips'+(key?'/'+encodeURIComponent(key):''),{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
-if(r.status===401){location.href='/login';return new Promise(()=>{})}if(!r.ok)throw new Error(r.status);return r.json()}
-col={get:async()=>({docs:(await api('GET')).map(x=>({id:x.key,data:()=>x.data}))}),doc:k=>({set:v=>api('PUT',k,v),delete:()=>api('DELETE',k)})};
+async function api(method,key,body){const c=new AbortController(),timer=setTimeout(()=>c.abort(),3000);try{const r=await fetch('/api/slips'+(key?'/'+encodeURIComponent(key):''),{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body),signal:c.signal});if(r.status===401){location.href='/login';return new Promise(()=>{})}if(!r.ok)throw new Error('Server returned '+r.status);return r.json()}finally{clearTimeout(timer)}}
+const localSlips=()=>JSON.parse(localStorage.getItem('payslipLog')||'[]');
+const setLocalSlips=v=>localStorage.setItem('payslipLog',JSON.stringify(v));
+col={
+ get:async()=>{try{const remote=(await api('GET')).map(x=>({id:x.key,data:()=>x.data}));const local=localSlips().map(x=>({id:x.key,data:()=>x.data}));const seen=new Set(remote.map(x=>x.id));return{docs:[...remote,...local.filter(x=>!seen.has(x.id))]}}catch(e){return{docs:localSlips().map(x=>({id:x.key,data:()=>x.data}))}}},
+ doc:k=>({set:async v=>{try{await api('PUT',k,v);return}catch(e){const all=localSlips(),i=all.findIndex(x=>x.key===k),r={key:k,data:v};if(i>=0)all[i]=r;else all.push(r);setLocalSlips(all)}},delete:async()=>{try{await api('DELETE',k);return}catch(e){setLocalSlips(localSlips().filter(x=>x.key!==k))}}})
+};
 dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
-$('dl').hidden=false;$('dl').onclick=async()=>{const name=('payslip-'+$('eid').value+'-'+$('month').value).replace(/[^\w-]+/g,'_')+'.pdf';const saved=await store();await dl.save({filename:name,data:await pdf()});$('msg').textContent=saved?'Downloaded and saved to log.':'Downloaded, but not saved to log.'};
-$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;
-if(f.size>1048576||!/\.(bmp|png|gif|jpe?g)$/i.test(f.name)){$('err').textContent='Logo must be a BMP, PNG, GIF or JPG under 1 MB.';e.target.value='';return}
-const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);logo=c.toDataURL();save();URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f)};
+$('dl').hidden=false;$('dl').onclick=async()=>{const name=('payslip-'+$('eid').value+'-'+$('month').value).replace(/[^\w-]+/g,'_')+'.pdf';$('msg').textContent='Preparing PDF…';try{const blob=await pdf();await dl.save({filename:name,data:blob});$('msg').textContent='PDF downloaded.'}catch(e){$('msg').textContent='PDF could not be generated. Please try again.'}};
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576||!/\.(bmp|png|gif|jpe?g)$/i.test(f.name)){$('err').textContent='Logo must be a BMP, PNG, GIF or JPG under 1 MB.';e.target.value='';return}const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);logo=c.toDataURL();save();URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f)};
 function save(){try{localStorage.setItem('co',JSON.stringify({logo,v:CO.map(k=>$(k).value)}))}catch(e){}}
 CO.forEach(k=>$(k).oninput=save);
+let employees=[],employeeEditId=null;
+async function employeeApi(method,employeeId,body){const c=new AbortController(),timer=setTimeout(()=>c.abort(),3000);try{const r=await fetch('/api/employees'+(employeeId?'/'+encodeURIComponent(employeeId):''),{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body),signal:c.signal});if(r.status===401){location.href='/login';return new Promise(()=>{})}const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||r.status);return data}finally{clearTimeout(timer)}}
+function syncEmployeeLists(){const names=$('employeeNames'),ids=$('employeeIds');names.textContent='';ids.textContent='';employees.forEach(e=>{const n=document.createElement('option');n.value=e.name;n.label=e.id;names.append(n);const i=document.createElement('option');i.value=e.id;i.label=e.name;ids.append(i)})}
+function syncNameToId(){const e=employees.find(x=>x.name.toLowerCase()===$('ename').value.trim().toLowerCase());if(e)$('eid').value=e.id}
+function syncIdToName(){const e=employees.find(x=>x.id.toLowerCase()===$('eid').value.trim().toLowerCase());if(e)$('ename').value=e.name}
+$('ename').addEventListener('input',syncNameToId);$('eid').addEventListener('input',syncIdToName);$('ename').addEventListener('change',syncNameToId);$('eid').addEventListener('change',syncIdToName);
+async function loadEmployees(){try{employees=await employeeApi('GET');syncEmployeeLists();listEmployees()}catch(e){$('empMsg').textContent='Could not load employees.'}}
+function listEmployees(){const q=$('empSearch').value.toLowerCase(),f=employees.filter(e=>(e.name+' '+e.id).toLowerCase().includes(q));$('employeeList').textContent='';f.forEach(e=>{const d=document.createElement('div');d.className='log';d.innerHTML='<div><b>'+esc(e.name)+'</b><small>Employee ID: '+esc(e.id)+'</small></div><button>Edit</button><button>Delete</button>';const[b,del]=d.querySelectorAll('button');b.onclick=()=>{employeeEditId=e.id;$('empName').value=e.name;$('empId').value=e.id;$('empId').focus()};del.onclick=async()=>{if(del.textContent!=='Confirm delete'){del.textContent='Confirm delete';return}try{await employeeApi('DELETE',e.id);if(employeeEditId===e.id){employeeEditId=null;$('empName').value='';$('empId').value=''};await loadEmployees();$('empMsg').textContent='Employee deleted.'}catch(err){$('empMsg').textContent='Could not delete employee.'}};$('employeeList').append(d)})}
+$('empSearch').oninput=listEmployees;
+$('empClear').onclick=()=>{employeeEditId=null;$('empName').value='';$('empId').value='';$('empMsg').textContent=''};
+$('empSave').onclick=async()=>{const name=$('empName').value.trim(),id=$('empId').value.trim();if(!name||!id){$('empMsg').textContent='Enter both employee name and ID.';return}try{if(employeeEditId&&employeeEditId!==id)await employeeApi('DELETE',employeeEditId);await employeeApi('PUT',id,{name});employeeEditId=null;$('empName').value='';$('empId').value='';$('empMsg').textContent='Employee saved.';await loadEmployees()}catch(e){$('empMsg').textContent=e.message||'Could not save employee.'}};
+$('tEmployees').onclick=()=>{show('employees');loadEmployees()};
 function start(){['extra','earn','ded'].forEach(k=>$(k).textContent='');['Basic','House Rent Allowance','Meal Allowance','Travel Allowance','Incentives'].forEach(n=>row('earn',n));['Income Tax','Provident Fund','ESI'].forEach(n=>row('ded',n));calc()}
-$('reset').onclick=()=>{['month','ename','eid','period','paid','pdate'].forEach(k=>$(k).value='');$('lop').value=0;$('err').textContent='';start()};
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>row(b.dataset.add));
+$('addExtra').onclick=()=>row('extra');
+$('addEarn').onclick=()=>row('earn');
+$('addDed').onclick=()=>row('ded');
+$('reset').onclick=()=>{editingKey=null;['month','ename','eid','period','paid','pdate'].forEach(k=>$(k).value='');$('lop').value=0;$('err').textContent='';start()};
 $('form').addEventListener('input',calc);
-try{const s=JSON.parse(localStorage.getItem('co'));if(s){logo=s.logo||'';CO.forEach((k,i)=>$(k).value=s.v[i])}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('co'));if(s){logo=s.logo||'';CO.forEach((k,i)=>{if(s.v&&s.v[i])$(k).value=s.v[i]})}}catch(e){}
 if(!logo)fetch('/logo').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);logo=c.toDataURL();URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(b)}).catch(()=>{});
 start();
+loadEmployees();
 </script></body></html>
