@@ -6,16 +6,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#e1e5ec;--acc:#14466b;--err:#b3261e;color-scheme:light}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
-.top{background:var(--acc);color:#fff}.top .in{max-width:900px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.top b{font-size:1.1rem;margin-right:auto}
-.top button{border:0;color:#fff;opacity:.75;padding:8px 12px}.top button[aria-current=true]{background:rgba(255,255,255,.2);opacity:1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#dde8f3 0,#f4f6f9 380px) no-repeat,#f4f6f9;color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+.top{background:linear-gradient(120deg,#0e3453 0,#14527a 55%,#2a7ca3 100%);color:#fff;box-shadow:0 2px 10px rgba(14,52,83,.25)}.top img{height:38px;background:#fff;border-radius:6px;padding:3px;margin-right:6px}.top .in{max-width:900px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.top b{font-size:1.1rem;margin-right:auto}
+.top button{border:0;background:none;margin:0;color:#fff;opacity:.8;padding:8px 14px}.top button:hover{opacity:1;background:rgba(255,255,255,.12)}.top button[aria-current=true]{background:rgba(255,255,255,.2);opacity:1}
 main{max-width:900px;margin:auto;padding:20px 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}.card h2{font-size:1rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,40,70,.06),0 8px 24px rgba(20,40,70,.05)}.card h2{font-size:1rem;margin:0 0 14px;padding-left:10px;border-left:4px solid #2a7ca3;line-height:1.2}input[type=file]{padding:6px}
 .g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:700px){.two{grid-template-columns:1fr}}
 label{display:block;color:var(--mut);font-size:.82rem;font-weight:600}
 input{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:#fff;border:1px solid #cfd5df;border-radius:6px;padding:9px 10px;min-width:0}input:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .r{display:grid;grid-template-columns:1fr 7em 28px;gap:6px;margin-bottom:6px}.r input{margin:0}
-button{font:inherit;font-weight:600;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;padding:9px 16px;cursor:pointer;margin-top:4px}button.p{background:var(--acc);color:#fff}button.x{border:0;background:none;padding:0;font-size:1.2rem;color:var(--mut)}
+button{font:inherit;font-weight:600;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;padding:9px 16px;cursor:pointer;margin-top:4px}button.p{background:linear-gradient(135deg,#14466b,#2a7ca3);color:#fff;border-color:transparent}button.p:hover{filter:brightness(1.1)}button.x{border:0;background:none;padding:0;font-size:1.2rem;color:var(--mut)}
 .tot{display:flex;justify-content:space-between;gap:12px;font-weight:700;padding:10px 0 0;margin-top:10px;border-top:1px solid var(--line)}.net{font-size:1.2rem;margin-top:20px;color:var(--acc)}.mut{color:var(--mut);margin-top:4px}
 #err{color:var(--err);min-height:1.2em}
 .log{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.log div{flex:1 1 200px}.log small{display:block;color:var(--mut)}
@@ -29,7 +29,7 @@ button{font:inherit;font-weight:600;border:1px solid var(--acc);background:#fff;
 .aw{text-align:right;padding:16px 0;border-bottom:1px solid #ccc}.sg{text-align:center;margin-top:28px;color:#555;font-size:12px}
 .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 </style></head><body>
-<div class="top"><div class="in"><b>Venkateswara Poly Creation</b><button id="tNew" aria-current="true">New payslip</button><button id="tLog">Saved logs</button><button onclick="location.href='/logout'">Log out</button></div></div>
+<div class="top"><div class="in"><img src="/logo" alt="" onerror="this.remove()"><b>Venkateswara Poly Creation</b><button id="tNew" aria-current="true">New payslip</button><button id="tLog">Saved logs</button><button onclick="location.href='/logout'">Log out</button></div></div>
 <main>
 <div id="form">
 <div class="card"><h2>Company</h2><div class="g">
@@ -134,5 +134,6 @@ $('reset').onclick=()=>{['month','ename','eid','period','paid','pdate'].forEach(
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>row(b.dataset.add));
 $('form').addEventListener('input',calc);
 try{const s=JSON.parse(localStorage.getItem('co'));if(s){logo=s.logo||'';CO.forEach((k,i)=>$(k).value=s.v[i])}}catch(e){}
+if(!logo)fetch('/logo').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);logo=c.toDataURL();URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(b)}).catch(()=>{});
 start();
 </script></body></html>

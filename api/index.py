@@ -2,7 +2,7 @@ import os, hmac, hashlib, time
 from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
-from flask import Flask, request, jsonify, redirect, make_response
+from flask import Flask, request, jsonify, redirect, make_response, send_file
 
 app = Flask(__name__)
 T = Path(__file__).resolve().parent.parent / "templates"
@@ -30,6 +30,12 @@ def home():
     if not authed():
         return redirect("/login")
     return (T / "index.html").read_text(encoding="utf-8")
+
+@app.get("/logo")
+def logo():
+    for f in sorted(T.glob("vpc-logo.*")):
+        return send_file(f, max_age=3600)
+    return "", 404
 
 @app.get("/login")
 def login_page():
